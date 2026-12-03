@@ -1,40 +1,44 @@
-# ColorLens — AI Image Colorization Web App
+# ColorLens — AI Image Colorization
 
-Upload a black-and-white photo in the browser and get it back in color, with a
-before/after slider and one-click download. Uses the pre-trained Zhang et al.
-colorization network (OpenCV DNN) behind a FastAPI service.
+Drop in a black-and-white photo and get it back in color, with a before/after
+slider and one-click download.
 
-## Structure
+The pre-trained Zhang et al. colorization network runs **entirely in your
+browser** (ONNX Runtime Web), so there is no server and your images never leave
+your device.
 
-```
-colorlens/
-├── .github/workflows/ci.yml   # lint, download model, run tests
-├── docker/Dockerfile.api      # production image
-├── src/
-│   ├── config.py              # loads params.yaml
-│   ├── data/validate.py       # upload validation (type, size, decode, downscale)
-│   ├── models/colorizer.py    # the colorization model wrapper
-│   ├── models/cli.py          # command-line usage
-│   ├── serving/app.py         # FastAPI app (API + serves the UI)
-│   ├── serving/schemas.py     # response models
-│   └── monitoring/metrics.py  # request count / errors / latency
-├── web/                       # frontend (index.html + static/ css, js)
-├── model/                     # prototxt, pts_in_hull.npy, .caffemodel (not in git)
-├── data/samples/              # sample images
-├── scripts/download_model.py  # fetches the ~129 MB weights
-├── tests/                     # API + model tests
-├── params.yaml  Makefile  requirements.txt  README.md
-```
+**Live demo:** https://muftihabib.github.io/Image-Coloring/
 
-## Run it
+## Run it locally
+
+You need Python 3.10+ and the model weights (one time):
 
 ```bash
 pip install -r requirements.txt
-python scripts/download_model.py      # one time
-uvicorn src.serving.app:app --port 8000
+python scripts/download_model.py        # downloads the ~129 MB Caffe weights
+python scripts/convert_to_onnx.py       # builds web/static/model/colorizer.onnx (~64 MB)
 ```
 
-Open http://localhost:8000, drop an image, done.
+Then start a tiny local web server:
+
+```bash
+python -m http.server 8123 --bind 127.0.0.1 --directory web
+```
+
+Open **http://localhost:8123** (type it in the browser's address bar), wait for
+**"model ready"** in the top-right corner, then drop an image.
+Stop the server with `Ctrl+C`.
+
+> If the terminal shows `http://[::]:8123` and the link fails with
+> `ERR_ADDRESS_INVALID`, that address is not browsable. Use `localhost` instead.
+> If port 8123 is busy, pick another number (e.g. 8124) and use it in the URL.
+
+### Optional: Python server and CLI
+
+```bash
+uvicorn src.serving.app:app --port 8765     # API + UI at http://localhost:8765
+python -m src.models.cli data/samples/OIP.jpeg output/out.jpg
+```
 
 | Endpoint | Purpose |
 |---|---|
@@ -42,28 +46,47 @@ Open http://localhost:8000, drop an image, done.
 | `GET /api/health` | liveness + model-loaded flag |
 | `GET /api/metrics` | uptime, requests, errors, avg latency |
 
-CLI: `python -m src.models.cli data/samples/OIP.jpeg output/out.jpg`
-
 Tests: `pytest -q` · Docker: `docker build -f docker/Dockerfile.api -t colorlens .`
 
-## Notes
-
-- The `.caffemodel` is git-ignored (over GitHub's 100 MB limit). The original
-  Berkeley download URLs are offline, so the script uses a community mirror.
-- Output keeps the original resolution (images above 1600 px are downscaled).
-
-## Live on GitHub Pages (no server)
-
-The site runs the model **in the visitor's browser** (ONNX Runtime Web), so
-GitHub Pages is all that is needed and images never leave the device.
+## Deploy to GitHub Pages
 
 1. Push to `main`.
 2. Repo **Settings → Pages → Source: GitHub Actions** (one time).
-3. The `deploy-pages` workflow downloads the Caffe weights, converts them to
-   ONNX (`scripts/convert_to_onnx.py`, ~64 MB) and publishes `web/`.
+3. The `deploy-pages` workflow downloads the weights, converts them to ONNX and
+   publishes `web/`. Every push to `main` redeploys.
 
-Live at: https://muftihabib.github.io/Image-Coloring/
+## Structure
 
-To try the static site locally: `python scripts/convert_to_onnx.py`, then
-`python -m http.server 8123 --directory web`. The FastAPI server in `src/`
-is an optional local/CLI alternative.
+```
+.
+├── .github/workflows/
+│   ├── ci.yml                 # lint + tests
+│   └── pages.yml              # build ONNX model + deploy to GitHub Pages
+├── web/                       # the website (index.html, static/app.js, style.css)
+│   └── static/model/          # colorizer.onnx (generated, not in git)
+├── scripts/
+│   ├── download_model.py      # fetch Caffe weights
+│   ├── convert_to_onnx.py     # Caffe -> ONNX for the browser
+│   └── browser_smoke.py       # headless-browser end-to-end check
+├── src/                       # optional Python server / CLI
+│   ├── models/colorizer.py    # OpenCV DNN wrapper
+│   ├── serving/               # FastAPI app + schemas
+│   ├── data/validate.py       # upload validation
+│   └── monitoring/metrics.py
+├── model/                     # prototxt, pts_in_hull.npy, .caffemodel (not in git)
+├── data/samples/              # sample images
+├── tests/  docker/  params.yaml  Makefile  requirements.txt
+```
+
+## Notes
+
+- Both the `.caffemodel` and the `.onnx` are git-ignored (too large for git);
+  they are produced by the scripts above and by the Pages workflow.
+- The original Berkeley download URLs are offline, so `download_model.py`
+  uses a community mirror.
+- OpenCV is pinned to `<5` because OpenCV 5 removed Caffe model support.
+- Images larger than 1600 px on the long side are downscaled before processing.
+
+## Credits
+
+Zhang, Isola, Efros — *Colorful Image Colorization*, ECCV 2016.
