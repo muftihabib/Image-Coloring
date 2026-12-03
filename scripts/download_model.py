@@ -20,7 +20,7 @@ for url in URLS:
         print(f"Downloading {url} ...")
         urllib.request.urlretrieve(url, DEST)
         break
-    except Exception as e:
+    except OSError as e:
         print("failed:", e)
 else:
     sys.exit("Could not download the model; place the .caffemodel in model/ manually.")

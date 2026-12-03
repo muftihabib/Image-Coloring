@@ -1,6 +1,11 @@
 """Headless browser smoke test: colorize an image in Edge/Chromium and save the result."""
-import base64, http.server, sys, threading, functools
+import base64
+import functools
+import http.server
+import sys
+import threading
 from pathlib import Path
+
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parent.parent

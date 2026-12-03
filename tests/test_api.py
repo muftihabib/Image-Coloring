@@ -3,9 +3,9 @@ import numpy as np
 import pytest
 from fastapi.testclient import TestClient
 
+from src.config import path
 from src.models.colorizer import Colorizer
 from src.serving.app import app
-from src.config import path
 
 pytestmark = pytest.mark.skipif(
     not path("weights").exists(), reason="model weights not downloaded"

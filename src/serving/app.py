@@ -34,7 +34,7 @@ app = FastAPI(title="ColorLens", lifespan=lifespan)
 
 
 def data_url(img, ext=".jpg") -> str:
-    ok, buf = cv2.imencode(ext, img, [cv2.IMWRITE_JPEG_QUALITY, 92])
+    _, buf = cv2.imencode(ext, img, [cv2.IMWRITE_JPEG_QUALITY, 92])
     return "data:image/jpeg;base64," + base64.b64encode(buf.tobytes()).decode()
 
 
@@ -49,7 +49,7 @@ def get_metrics():
 
 
 @app.post("/api/colorize", response_model=ColorizeResult)
-async def colorize(file: UploadFile = File(...)):
+async def colorize(file: UploadFile = File(...)):  # noqa: B008
     if state["model"] is None:
         raise HTTPException(503, "Model not loaded. Run scripts/download_model.py and restart.")
     t0 = time.time()

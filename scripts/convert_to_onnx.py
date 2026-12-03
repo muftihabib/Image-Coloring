@@ -10,7 +10,9 @@ from pathlib import Path
 import cv2
 import numpy as np
 import onnx
-from onnx import TensorProto as TP, helper as h, numpy_helper as nh
+from onnx import TensorProto as TP
+from onnx import helper as h
+from onnx import numpy_helper as nh
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "web/static/model/colorizer.onnx"
@@ -78,7 +80,7 @@ blocks = [
 ]
 for names, pad, strides, dil, norm in blocks:
     for n, s in zip(names, strides):
-        x = relu(conv(n, x, stride=s, pad=dil if dil > 1 else 1, dil=dil))
+        x = relu(conv(n, x, stride=s, pad=max(1, dil), dil=dil))
     x = bn(norm, x)
 
 x = relu(conv("conv8_1", x, transpose=True))
