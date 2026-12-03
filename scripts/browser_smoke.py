@@ -17,7 +17,7 @@ with sync_playwright() as p:
     b = p.chromium.launch(channel="msedge", headless=True)
     pg = b.new_page(viewport={"width": 1100, "height": 900})
     pg.on("console", lambda m: print("console:", m.text[:200]))
-    pg.goto("http://127.0.0.1:8123/index.html")
+    pg.goto(sys.argv[3] if len(sys.argv)>3 else "http://127.0.0.1:8123/index.html")
     pg.wait_for_function("document.getElementById('status').textContent === 'model ready'", timeout=240000)
     print("status:", pg.inner_text("#status"))
     pg.set_input_files("#file", img)
