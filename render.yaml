@@ -1,7 +1,0 @@
-services:
-  - type: web
-    name: colorlens
-    runtime: docker
-    dockerfilePath: docker/Dockerfile.api
-    plan: free
-    healthCheckPath: /api/health

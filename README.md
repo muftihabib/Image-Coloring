@@ -52,10 +52,18 @@ Tests: `pytest -q` · Docker: `docker build -f docker/Dockerfile.api -t colorlen
   Berkeley download URLs are offline, so the script uses a community mirror.
 - Output keeps the original resolution (images above 1600 px are downscaled).
 
-## Deploy (live on the web)
+## Live on GitHub Pages (no server)
 
-The repo includes `render.yaml`. On https://render.com: **New → Blueprint →
-connect this GitHub repo → Apply**. Render builds the Docker image (which
-downloads the model) and gives you a public URL; every push to `main`
-redeploys. The free tier sleeps when idle, so the first request after a
-pause takes ~30–60 s.
+The site runs the model **in the visitor's browser** (ONNX Runtime Web), so
+GitHub Pages is all that is needed and images never leave the device.
+
+1. Push to `main`.
+2. Repo **Settings → Pages → Source: GitHub Actions** (one time).
+3. The `deploy-pages` workflow downloads the Caffe weights, converts them to
+   ONNX (`scripts/convert_to_onnx.py`, ~64 MB) and publishes `web/`.
+
+Live at: https://muftihabib.github.io/Image-Coloring/
+
+To try the static site locally: `python scripts/convert_to_onnx.py`, then
+`python -m http.server 8123 --directory web`. The FastAPI server in `src/`
+is an optional local/CLI alternative.

@@ -1,8 +1,7 @@
-name: pages
+name: deploy-pages
 on:
   push:
     branches: [main]
-    paths: ["web/**", ".github/workflows/pages.yml"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -17,6 +16,13 @@ jobs:
       url: ${{ steps.d.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Build browser model (Caffe -> ONNX)
+        run: |
+          pip install numpy pyyaml opencv-python-headless onnx
+          python scripts/download_model.py
+          python scripts/convert_to_onnx.py
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with: { path: web }

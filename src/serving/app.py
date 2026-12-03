@@ -6,7 +6,6 @@ from contextlib import asynccontextmanager
 
 import cv2
 from fastapi import FastAPI, File, HTTPException, UploadFile
-from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
@@ -32,12 +31,6 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(title="ColorLens", lifespan=lifespan)
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["https://muftihabib.github.io"],
-    allow_methods=["GET", "POST"],
-    allow_headers=["*"],
-)
 
 
 def data_url(img, ext=".jpg") -> str:

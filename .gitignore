@@ -3,4 +3,5 @@ __pycache__/
 .pytest_cache/
 .venv/
 model/*.caffemodel
+web/static/model/
 output/*
