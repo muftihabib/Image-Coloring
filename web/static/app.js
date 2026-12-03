@@ -1,7 +1,7 @@
 const $ = id => document.getElementById(id);
 const drop = $("drop"), fileInput = $("file");
 
-fetch("/api/health").then(r => r.json()).then(h => {
+fetch(API_BASE + "/api/health").then(r => r.json()).then(h => {
   $("status").textContent = h.model_loaded ? "model ready" : "model not loaded";
   $("status").className = "pill " + (h.model_loaded ? "ok" : "bad");
 }).catch(() => { $("status").textContent = "offline"; $("status").className = "pill bad"; });
@@ -18,7 +18,7 @@ async function upload(file) {
   $("error").hidden = true; drop.hidden = true; $("result").hidden = true; $("loading").hidden = false;
   const fd = new FormData(); fd.append("file", file);
   try {
-    const r = await fetch("/api/colorize", { method: "POST", body: fd });
+    const r = await fetch(API_BASE + "/api/colorize", { method: "POST", body: fd });
     const data = await r.json();
     if (!r.ok) throw new Error(data.detail || "Request failed");
     show(data);
