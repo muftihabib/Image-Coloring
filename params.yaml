@@ -1,0 +1,9 @@
+model:
+  prototxt: model/colorization_deploy_v2.prototxt
+  weights: model/colorization_release_v2.caffemodel
+  cluster_centers: model/pts_in_hull.npy
+  input_size: 224
+serving:
+  max_upload_mb: 10
+  max_side_px: 1600
+  allowed_types: [image/jpeg, image/png, image/webp, image/bmp]

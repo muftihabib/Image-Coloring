@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ColorLens — AI Image Colorization</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="nav">
+    <div class="brand"><span class="logo"></span>ColorLens</div>
+    <span id="status" class="pill">checking…</span>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1>Bring black &amp; white photos <span class="grad">back to life</span></h1>
+      <p>Upload a grayscale image and our deep-learning model fills in realistic color in seconds.</p>
+    </section>
+
+    <section class="card">
+      <div id="drop" class="drop" tabindex="0">
+        <input id="file" type="file" accept="image/jpeg,image/png,image/webp,image/bmp" hidden>
+        <div class="drop-inner">
+          <div class="icon">⬆</div>
+          <strong>Drop an image here</strong> or <u>browse</u>
+          <small>JPG, PNG, WEBP, BMP · up to 10 MB</small>
+        </div>
+      </div>
+
+      <div id="loading" class="loading" hidden><div class="spinner"></div>Colorizing…</div>
+      <div id="error" class="error" hidden></div>
+
+      <div id="result" hidden>
+        <div class="compare" id="compare">
+          <img id="after" alt="Colorized">
+          <div class="before-wrap" id="beforeWrap"><img id="before" alt="Original"></div>
+          <div class="handle" id="handle"><span></span></div>
+          <span class="tag l">Original</span><span class="tag r">Colorized</span>
+        </div>
+        <div class="actions">
+          <span id="meta" class="meta"></span>
+          <a id="download" class="btn" download="colorized.jpg">Download</a>
+          <button id="reset" class="btn ghost">New image</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>Powered by Zhang et al. “Colorful Image Colorization” · OpenCV DNN · FastAPI</footer>
+  <script src="/static/app.js"></script>
+</body>
+</html>

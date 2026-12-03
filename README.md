@@ -1,194 +1,61 @@
-\# Image Colorization
+# ColorLens — AI Image Colorization Web App
 
+Upload a black-and-white photo in the browser and get it back in color, with a
+before/after slider and one-click download. Uses the pre-trained Zhang et al.
+colorization network (OpenCV DNN) behind a FastAPI service.
 
-
-A Python-based image colorization project that converts black-and-white images into color images using a pre-trained deep learning model.
-
-
-
-\## Features
-
-
-
-\* Converts grayscale images into color images
-
-\* Uses a pre-trained Caffe colorization model
-
-\* Supports image input from the `input` folder
-
-\* Saves colorized images to the `output` folder
-
-\* Simple Python implementation
-
-
-
-\## Project Structure
-
-
-
-```text
-
-Image-Coloring/
-
-│
-
-├── input/
-
-│   └── input images
-
-│
-
-├── model/
-
-│   ├── colorization\_deploy\_v2.prototxt
-
-│   └── colorization\_release\_v2.caffemodel
-
-│
-
-├── output/
-
-│   └── colorized images
-
-│
-
-├── main.py
-
-├── run.py
-
-├── requirements.txt
-
-├── .gitignore
-
-└── README.md
+## Structure
 
 ```
+colorlens/
+├── .github/workflows/ci.yml   # lint, download model, run tests
+├── docker/Dockerfile.api      # production image
+├── src/
+│   ├── config.py              # loads params.yaml
+│   ├── data/validate.py       # upload validation (type, size, decode, downscale)
+│   ├── models/colorizer.py    # the colorization model wrapper
+│   ├── models/cli.py          # command-line usage
+│   ├── serving/app.py         # FastAPI app (API + serves the UI)
+│   ├── serving/schemas.py     # response models
+│   └── monitoring/metrics.py  # request count / errors / latency
+├── web/                       # frontend (index.html + static/ css, js)
+├── model/                     # prototxt, pts_in_hull.npy, .caffemodel (not in git)
+├── data/samples/              # sample images
+├── scripts/download_model.py  # fetches the ~129 MB weights
+├── tests/                     # API + model tests
+├── params.yaml  Makefile  requirements.txt  README.md
+```
 
-
-
-\## Requirements
-
-
-
-Install the required Python packages:
-
-
+## Run it
 
 ```bash
-
-pip install opencv-python numpy
-
+pip install -r requirements.txt
+python scripts/download_model.py      # one time
+uvicorn src.serving.app:app --port 8000
 ```
 
+Open http://localhost:8000, drop an image, done.
 
+| Endpoint | Purpose |
+|---|---|
+| `POST /api/colorize` | multipart `file` → original + colorized (data URLs) |
+| `GET /api/health` | liveness + model-loaded flag |
+| `GET /api/metrics` | uptime, requests, errors, avg latency |
 
-\## How to Run
+CLI: `python -m src.models.cli data/samples/OIP.jpeg output/out.jpg`
 
+Tests: `pytest -q` · Docker: `docker build -f docker/Dockerfile.api -t colorlens .`
 
+## Notes
 
-1\. Place a black-and-white image inside the `input` folder.
+- The `.caffemodel` is git-ignored (over GitHub's 100 MB limit). The original
+  Berkeley download URLs are offline, so the script uses a community mirror.
+- Output keeps the original resolution (images above 1600 px are downscaled).
 
+## Deploy (live on the web)
 
-
-2\. Make sure the required model files are available in the `model` folder.
-
-
-
-3\. Run:
-
-
-
-```bash
-
-python run.py
-
-```
-
-
-
-4\. The colorized image will be saved in:
-
-
-
-```text
-
-output/
-
-```
-
-
-
-\## Example
-
-
-
-Input:
-
-
-
-```text
-
-input/your\_image.jpg
-
-```
-
-
-
-Output:
-
-
-
-```text
-
-output/your\_image.jpg
-
-```
-
-
-
-\## Model
-
-
-
-This project uses a pre-trained image colorization model based on OpenCV's Caffe implementation.
-
-
-
-The large `.caffemodel` file is excluded from Git using `.gitignore` because GitHub has a 100 MB per-file limit.
-
-
-
-\## Technologies
-
-
-
-\* Python
-
-\* OpenCV
-
-\* NumPy
-
-\* Deep Learning
-
-\* Caffe model
-
-
-
-\## Author
-
-
-
-Habib
-
-
-
-\## License
-
-
-
-This project is for educational and learning purposes.
-
-
-
-
-
+The repo includes `render.yaml`. On https://render.com: **New → Blueprint →
+connect this GitHub repo → Apply**. Render builds the Docker image (which
+downloads the model) and gives you a public URL; every push to `main`
+redeploys. The free tier sleeps when idle, so the first request after a
+pause takes ~30–60 s.
