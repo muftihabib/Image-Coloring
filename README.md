@@ -87,6 +87,3 @@ Tests: `pytest -q` · Docker: `docker build -f docker/Dockerfile.api -t colorlen
 - OpenCV is pinned to `<5` because OpenCV 5 removed Caffe model support.
 - Images larger than 1600 px on the long side are downscaled before processing.
 
-## Credits
-
-Zhang, Isola, Efros — *Colorful Image Colorization*, ECCV 2016.
